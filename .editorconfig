@@ -1,0 +1,16 @@
+root = true
+
+[*]
+# 下面是 .editorconfig 文件中的配置项解释：
+
+# 对所有文件应用如下配置
+charset = utf-8                   # 文件字符集为UTF-8
+end_of_line = lf                  # 使用LF（Unix风格）作为行结束符
+indent_style = space              # 使用空格代替Tab进行缩进
+indent_size = 2                   # 缩进为2个空格
+insert_final_newline = true       # 文件末尾自动插入换行
+trim_trailing_whitespace = true   # 保存时删除每行末尾多余空白字符
+
+# 针对所有Markdown文件（.md），覆盖上述部分规则
+[*.md]
+trim_trailing_whitespace = false  # Markdown文件不删除每行末尾多余空白字符（有助于保留MD换行）
