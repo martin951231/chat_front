@@ -1,4 +1,4 @@
-// src/types/chat.ts
+// src/features/chat/types/chat.types.ts
 
 // ========================
 // 基础枚举类型
@@ -8,7 +8,12 @@ export type RoleType = "assistant" | "user";
 
 export type MessageRole = "system" | "user" | "assistant" | "tool";
 
-export type MessageStatus = "pending" | "streaming" | "success" | "error" | "aborted";
+export type MessageStatus =
+  | "pending"
+  | "streaming"
+  | "success"
+  | "error"
+  | "aborted";
 
 export type ModelProvider = "openai" | "deepseek" | "qwen";
 
@@ -20,8 +25,11 @@ export type ModelName =
 
 export type SessionStatus = "idle" | "loading" | "streaming" | "error";
 
+// ========================
+// 角色类型
+// ========================
+
 export interface Character {
-  id: string;
   code: string;
   name: string;
   avatar?: string;
@@ -34,6 +42,7 @@ export interface Character {
   topP?: number;
   maxTokens?: number;
   systemPrompt?: string;
+  worldViewPrompt?: string;
   rolePrompt?: string;
 }
 
@@ -42,6 +51,10 @@ export interface CharacterApiItem {
   name: string;
   avatar?: string;
   description?: string;
+  background?: string;
+  speaking_style?: string;
+  traits?: string[];
+  world_view_prompt?: string;
   personality?: {
     traits?: string[];
     background?: string;
@@ -55,25 +68,62 @@ export interface CharacterApiItem {
   };
   prompt?: {
     system_prompt?: string;
+    world_view_prompt?: string;
     role_prompt?: string;
   };
 }
 
+export type CharacterListResponse = CharacterApiItem[];
+
+// ========================
+// 消息类型
+// ========================
+
 export interface ChatMessage {
-  id: string;
-  sessionId: string;
+  id: number | string;
+  sessionId: number;
   role: RoleType;
   content: string;
   createdAt: string;
   status?: MessageStatus;
 }
 
-export interface ChatSession {
-  id: string;
-  characterId: string;
-  title: string;
-  messages: ChatMessage[];
+export interface ChatMessageApiItem {
+  id: number;
+  session_id: number;
+  role: "user" | "assistant" | "system" | "tool";
+  content: string;
+  provider_name?: string | null;
+  model_name?: string | null;
+  created_at: string;
+  updated_at: string;
 }
+
+// ========================
+// 会话类型
+// ========================
+
+export interface ChatSession {
+  id: number;
+  title: string;
+  characterCode: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ChatSessionApiItem {
+  id: number;
+  character_code: string;
+  title: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+// ========================
+// 错误类型
+// ========================
 
 export type AiErrorType =
   | "NETWORK_ERROR"
@@ -89,6 +139,7 @@ export interface AppError {
   rawMessage?: string;
   statusCode?: number;
 }
+
 // ========================
 // 消息元信息
 // ========================
@@ -102,37 +153,6 @@ export interface MessageMeta {
   totalTokens?: number;
   durationMs?: number;
 }
-
-// ========================
-// 单条消息类型
-// ========================
-
-// export interface ChatMessage {
-//   id: string;
-//   sessionId: string;
-//   role: MessageRole;
-//   content: string;
-//   status: MessageStatus;
-//   errorMessage?: string;
-//   meta?: MessageMeta;
-//   createdAt: string;
-//   updatedAt?: string;
-// }
-
-// ========================
-// 会话类型
-// ========================
-
-// export interface ChatSession {
-//   id: string;
-//   title: string;
-//   roleId: string;
-//   status: SessionStatus;
-//   messages: ChatMessage[];
-//   lastMessageAt?: string;
-//   createdAt: string;
-//   updatedAt: string;
-// }
 
 // ========================
 // 模型响应类型
@@ -156,9 +176,22 @@ export interface ModelResponse {
 // ========================
 
 export interface SendMessageParams {
-  sessionId: string;
+  sessionId: number;
   characterCode: string;
   userMessage: string;
+  signal: AbortSignal;
+  clientRequestId: string;
+}
+
+// ========================
+// 重新生成请求参数
+// ========================
+
+export interface RegenerateMessageParams {
+  sessionId: number;
+  messageId: number;
+  clientRequestId: string;
+  signal: AbortSignal;
 }
 
 // ========================
@@ -167,7 +200,16 @@ export interface SendMessageParams {
 
 export interface CreateSessionParams {
   title?: string;
-  roleId: string;
+  characterCode: string;
+}
+
+// ========================
+// 重命名会话参数
+// ========================
+
+export interface RenameSessionParams {
+  sessionId: number;
+  title: string;
 }
 
 // ========================

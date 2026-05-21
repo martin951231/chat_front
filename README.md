@@ -1,87 +1,159 @@
-# Chat
+# Chat Frontend
 
-基于 Next.js + React + TypeScript 的企业级前端工程模板，内置代码规范、提交规范和可扩展目录结构。
+AI 角色聊天项目的前端，基于 Next.js、React 和 TypeScript 构建。前端提供聊天界面、会话管理、角色切换和角色设定管理页面。
+
+## 功能
+
+- 角色列表与角色切换
+- 按角色管理会话
+- 发送消息、停止生成、重新生成回复
+- Markdown 消息渲染
+- 角色设定页面
+  - 新增角色
+  - 删除角色
+  - 编辑角色名字、描述
+  - 编辑 `system_prompt`
+  - 编辑 `world_view_prompt`
+  - 编辑 `role_prompt`
 
 ## 技术栈
 
-- Next.js (App Router)
+- Next.js App Router
 - React
-- TypeScript (strict)
-- ESLint + eslint-config-next
-- Prettier
-- Husky + lint-staged + commitlint
-
-## 快速开始
-
-```bash
-npm install
-# Windows (PowerShell): Copy-Item .env.example .env.local
-# macOS/Linux: cp .env.example .env.local
-npm run dev
-```
-
-浏览器访问 [http://localhost:3000](http://localhost:3000)。
-
-## 常用脚本
-
-- `npm run dev`: 本地开发
-- `npm run build`: 构建生产包
-- `npm run start`: 启动生产服务
-- `npm run lint`: ESLint 检查
-- `npm run lint:fix`: 自动修复 lint 问题
-- `npm run type-check`: TypeScript 类型检查
-- `npm run format`: Prettier 自动格式化
-- `npm run format:check`: 检查格式是否合规
-- `npm run check`: 一键执行 type-check + lint + format:check
-- `npm run test:unit`: 执行 Vitest 单元测试（含覆盖率）
-- `npm run test:e2e`: 执行 Playwright 端到端测试
-- `npm run test`: 执行 unit + e2e 全量测试
+- TypeScript
+- Tailwind CSS
+- lucide-react
+- react-hot-toast
+- react-markdown
 
 ## 目录结构
 
 ```text
 chat/
   src/
-    app/                  # Next.js 路由入口（页面、布局、全局样式）
-    features/             # 业务模块（按领域划分）
+    app/
+      page.tsx                     # 聊天首页
+      character-settings/page.tsx  # 角色设定页面
+      layout.tsx
+      globals.css
+    features/
       chat/
-        components/
-    shared/               # 跨业务复用层
-      config/             # 站点配置、常量
-      lib/                # 工具函数、运行时封装
-      ui/                 # 通用 UI 组件
-  tests/
-    unit/                 # Vitest 单元测试
-    e2e/                  # Playwright 端到端测试
-  .github/workflows/      # CI 流水线
+        components/                # 聊天相关组件
+        hooks/                     # useChat 等业务 hook
+        services/                  # 聊天 API
+        store/                     # 聊天状态
+        types/                     # 聊天类型
+      character-settings/
+        components/                # 角色设定页面组件
+        services/                  # 角色配置 API
+    shared/
+      lib/                         # request、utils、env
+      ui/                          # 通用 UI 组件
 ```
 
-## Git 与工程规范
+## 快速开始
 
-- 使用 `.editorconfig` 统一基础编辑器规则
-- 使用 `.prettierrc.cjs` + `.prettierignore` 统一格式化规则
-- `pre-commit` 自动执行 `lint-staged`
-- `commit-msg` 自动执行 `commitlint`
-- `pre-push` 自动执行 `npm run test:unit`
-- 提交信息遵循 Conventional Commits（如 `feat: add login page`）
+### 1. 安装依赖
 
-## 环境变量规范
+```bash
+npm install
+```
 
-- 示例文件：`.env.example`
-- 多环境模板：`.env.development.example`、`.env.test.example`、`.env.production.example`
-- 本地开发：`.env.local`
-- 禁止提交真实敏感信息（API Key、Token、账号密码等）
+### 2. 配置环境变量
 
-## CI 规范
+复制 `.env.example` 为 `.env.local`：
 
-- CI 配置文件：`.github/workflows/ci.yml`
-- 每次 Push / PR 自动执行：
-  - `npm run check`
-  - `npm run test:unit`
-  - `npm run test:e2e`（Chromium）
+```bash
+copy .env.example .env.local
+```
 
-## 团队协作建议
+本地开发常用配置：
 
-- 合并前至少通过 `npm run check`
-- PR 描述包含：变更目的、影响范围、验证方式
-- 对关键流程编写测试（可按团队规范接入 Jest/Vitest + Playwright）
+```env
+NEXT_PUBLIC_APP_NAME=Chat
+NEXT_PUBLIC_API_BASE_URL=/api/v1
+```
+
+### 3. 启动前端
+
+```bash
+npm run dev
+```
+
+浏览器访问：
+
+```text
+http://127.0.0.1:3000
+```
+
+角色设定页面：
+
+```text
+http://127.0.0.1:3000/character-settings
+```
+
+## 后端代理
+
+开发环境下，请确保后端服务已经启动在：
+
+```text
+http://127.0.0.1:8000
+```
+
+当前 `next.config.ts` 中配置了 API rewrite：
+
+```ts
+source: "/api/v1/:path*"
+destination: "http://ai_chat.com:8000/api/v1/:path*"
+```
+
+如果你的本机没有配置 `ai_chat.com` 域名解析，可以把它改成：
+
+```ts
+destination: "http://127.0.0.1:8000/api/v1/:path*"
+```
+
+或者在 hosts 文件中把 `ai_chat.com` 指向 `127.0.0.1`。
+
+## 常用脚本
+
+```bash
+npm run dev          # 启动开发服务
+npm run build        # 生产构建
+npm run start        # 启动生产服务
+npm run lint         # ESLint 检查
+npm run lint:fix     # 自动修复 lint 问题
+npm run type-check   # TypeScript 类型检查
+npm run format       # Prettier 格式化
+npm run check        # type-check + lint + format:check
+npm run test:unit    # Vitest 单元测试
+npm run test:e2e     # Playwright E2E 测试
+```
+
+## 页面说明
+
+### 聊天页 `/`
+
+聊天页由三部分组成：
+
+- 左侧角色与会话列表
+- 中间消息列表
+- 底部输入框
+
+发送消息时会调用后端 `POST /api/v1/chat/messages`。重新生成会调用 `POST /api/v1/chat/messages/regenerate`。
+
+### 角色设定页 `/character-settings`
+
+角色设定页会读取后端 `GET /api/v1/characters/configs`。保存、新增、删除时会调用后端角色管理接口，并最终写回后端的 `data/characters.yaml`。
+
+Prompt 字段说明：
+
+- `system_prompt`：角色基础规则和总体行为边界
+- `world_view_prompt`：角色所处世界观和场景约束
+- `role_prompt`：角色扮演细节、语气和互动方式
+
+## 开发备注
+
+- UI 目前以黑白灰为主，尽量保持简洁、低干扰。
+- `src/features/chat/components/Demo.tsx` 是练习文件，不属于核心业务页面。
+- 如果 `npm run type-check` 因 Demo 练习代码报错，先确认是否需要把练习文件排除或调整；不要直接删除练习内容。
